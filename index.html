@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Premium - Espacial PB</title>
+    <style>
+        /* ==================== CONFIGURAÇÃO DO TEMA (PRETO E BRANCO) ==================== */
+        :root {
+            --cor-fundo: #050505;
+            --cor-painel: rgba(15, 15, 15, 0.95);
+            --cor-principal: #ffffff; 
+            --cor-borda: rgba(255, 255, 255, 0.2);
+            --cor-subtexto: #aaaaaa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-principal);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* ==================== FUNDO DE ESTRELAS ANIMADO ==================== */
+        #espacoCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* CONTAINER DO PAINEL */
+        .painel-container {
+            background-color: var(--cor-painel);
+            padding: 24px;
+            border-radius: 24px; 
+            border: 1px solid var(--cor-borda);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.08), inset 0 0 15px rgba(255, 255, 255, 0.02);
+            width: 290px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            z-index: 5;
+            transition: width 0.3s ease;
+        }
+
+        .painel-largo {
+            width: 370px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 6px;
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        p {
+            color: var(--cor-subtexto);
+            font-size: 11px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: surgir 0.3s ease forwards;
+        }
+
+        @keyframes surgir {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* TELA DE CARREGAMENTO */
+        .loader-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .engrenagem {
+            font-size: 40px;
+            margin-bottom: 15px;
+            animation: girar 2.5s linear infinite;
+        }
+
+        @keyframes girar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .barra-progresso-trilho {
+            width: 80%;
+            height: 6px;
+            background-color: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .barra-progresso-preenche {
+            width: 0%;
+            height: 100%;
+            background-color: var(--cor-principal);
+            box-shadow: 0 0 10px var(--cor-principal);
+        }
+
+        /* BOTÕES CURVOS */
+        .btn-principal {
+            background-color: var(--cor-principal);
+            color: #000000;
+            border: none;
+            padding: 12px;
+            border-radius: 20px; 
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* GRADE DE MARCAS DE CELULAR (2 COLUNAS) */
+        .marcas-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-marca {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--cor-principal);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px 6px;
+            border-radius: 25px; 
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .btn-marca:hover {
+            border-color: #fff;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* LAYOUT DE ABAS VERTICAIS */
+        .menu-abas-layout {
+            display: grid;
+            grid-template-columns: 100px 1fr; 
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .coluna-abas-esquerda {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-aba-vertical {
+            background: transparent;
+            color: #555;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 4px;
+            border-radius: 20px; 
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .btn-aba-vertical.ativa {
+            color: #000000;
+            background-color: var(--cor-principal);
+            border-color: var(--cor-principal);
+        }
+
+        .coluna-conteudo-direita {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 12px;
+            min-height: 220px;
+            max-height: 260px;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .funcao-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 11.5px;
+        }
+
+        /* SWITCH CHAVINHAS */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 32px;
+            height: 16px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #222; transition: .3s; border-radius: 16px; border: 1px solid #444;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 10px; width: 10px; left: 2px; bottom: 2px;
+            background-color: #888; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: rgba(255, 255, 255, 0.15); border-color: var(--cor-principal); }
+        input:checked + .slider:before { transform: translateX(16px); background-color: var(--cor-principal); }
+
+        select {
+            width: 100%; padding: 6px; background: #151515; border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff; border-radius: 8px; outline: none; font-size: 11px;
+        }
+
+        .btn-acao {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--cor-principal); color: #fff;
+            padding: 8px; font-size: 11px; border-radius: 20px; cursor: pointer; width: 100%;
+            text-transform: uppercase; font-weight: bold; margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- O CANVA DO ESPAÇO -->
+    <canvas id="espacoCanvas"></canvas>
+
+    <div class="painel-container" id="painelCore">
+        
+        <!-- TELA DE INTRO: CARREGANDO PAINEL -->
+        <div id="telaCarregamento" class="loader-box">
+            <div class="engrenagem">⚙️</div>
+            <div class="barra-progresso-trilho">
+                <div class="barra-progresso-preenche" id="progresso"></div>
+            </div>
+            <p id="textoPorcentagem" style="margin-bottom: 0; font-family: monospace;">Carregando painel... 0%</p>
+        </div>
+        
+        <!-- TELA 1: ENTRAR -->
+        <div id="telaInicio" class="oculto">
+            <h2>FATAL</h2>
+            <p>SISTEMA PRONTO PARA INICIALIZAÇÃO</p>
+            <button class="btn-principal" onclick="irParaMarcas()">Entrar</button>
+        </div>
+
+        <!-- TELA 2: DISPOSITIVO / MARCA (EXPANDIDO) -->
+        <div id="telaMarcas" class="oculto">
+            <h2>DISPOSITIVO</h2>
+            <p>SELECIONE A MARCA DO SEU APARELHO</p>
+            <div class="marcas-group">
+                <button class="btn-marca" onclick="selecionarMarca('Samsung')">Samsung</button>
+                <button class="btn-marca" onclick="selecionarMarca('Motorola')">Motorola</button>
+                <button class="btn-marca" onclick="selecionarMarca('Xiaomi')">Xiaomi</button>
+                <button class="btn-marca" onclick="selecionarMarca('Infinix')">Infinix</button>
+                <button class="btn-marca" onclick="selecionarMarca('Realme')">Realme</button>
+                <button class="btn-marca" onclick="selecionarMarca('iOS')">iPhone (iOS)</button>
+            </div>
+        </div>
+
+        <!-- TELA 3: PAINEL DE FUNÇÕES COMPLETO -->
+        <div id="telaMenuPrincipal" class="oculto">
+            <h2>FATAL</h2>
+            <p style="margin-bottom: 12px; color: var(--cor-subtexto);">SISTEMA CONFIGURADO</p>
+            
+            <div class="menu-abas-layout">
+                <!-- COLUNA ESQUERDA -->
+                <div class="coluna-abas-esquerda">
+                    <button class="btn-aba-vertical ativa" onclick="mudarAba('menu', event)">MENU</button>
+                    <button class="btn-aba-vertical" onclick="mudarAba('otim', event)">OTIM</button>
+                    <button class="btn-aba-vertical" onclick="mudarAba('segu', event)">SEGU</button>
+                    <button class="btn-aba-vertical" onclick="mudarAba('injetar', event)">INJETAR</button>
+                </div>
+
+                <!-- COLUNA DIREITA -->
+                <div class="coluna-conteudo-direita">
+                    
+                    <!-- ABA: MENU -->
+                    <div id="aba-menu" class="conteudo-secao">
+                        <div class="funcao-row">
+                            <span>Precision Fatal</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="funcao-row">
+                            <span>Travar na Cabeça</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="funcao-row">
+                            <span>NoRecoil</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="funcao-row">
+                            <span>Diminuir Tremedeira</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        
+                        <div style="margin: 10px 0;">
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 2px;">
+                                <span>Deslize de Tela:</span>
+                                <span id="valDeslize" style="color: #fff; font-weight: bold;">50</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" style="width: 100%; accent-color: #fff;" oninput="document.getElementById('valDeslize').innerText = this.value">
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
+                            <span style="font-size: 11px; color: #888;">Foco no Alvo:</span>
+                            <select id="focoAlvo">
+                                <option>Cabeça</option>
+                                <option>Pescoço</option>
+                                <option>Peito</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ABA: OTIM -->
+                    <div id="aba-otim" class="conteudo-secao oculto">
+                        <div class="funcao-row">
+                            <span>Otimização Geral</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="funcao-row">
+                            <span>Reduzir Latência</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px;">
+                            <span style="font-size: 11px; color: #888;">Ajustar Taxa (FPS):</span>
+                            <select>
+                                <option>30 FPS</option>
+                                <option>60 FPS</option>
+                                <option>90 FPS</option>
+                                <option>120 FPS</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ABA: SEGU -->
+                    <div id="aba-segu" class="conteudo-secao oculto">
+                        <div class="funcao-row">
+                            <span>Bypass Security</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="funcao-row">
+                            <span>Limpar Logs</span>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <p style="font-size: 10px; color: #555; text-align: center; margin-top: 15px;">Proteção ativa em segundo plano.</p>
+                    </div>
+
+                    <!-- ABA: INJETAR -->
+                    <div id="aba-injetar" class="conteudo-secao oculto">
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <span style="font-size: 11px; color: #888;">Versão do Jogo:</span>
+                            <select id="versaoJogo">
+                                <option>Free Fire Normal</option>
+                                <option>Free Fire Max</option>
+                            </select>
+                            <button class="btn-acao" onclick="alert('Injetado!')">Injetar Agora</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // SCRIPT DAS ESTRELAS CADENTES
+        const canvas = document.getElementById('espacoCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const estrelas = [];
+        for (let i = 0; i < 100; i++) {
+            estrelas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                tamanho: Math.random() * 1.5,
+                velocidade: Math.random() * 0.4 + 0.1
+            });
+        }
+
+        function animarEspaco() {
+            ctx.fillStyle = '#050505';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            estrelas.forEach(estp => {
+                ctx.beginPath();
+                ctx.arc(estp.x, estp.y, estp.tamanho, 0, Math.PI * 2);
+                ctx.fill();
+                estp.y += estp.velocidade;
+                if (estp.y > canvas.height) {
+                    estp.y = 0;
+                    estp.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(animarEspaco);
+        }
+        animarEspaco();
+
+        // LÓGICA DE CARREGAMENTO DIRETA
+        let porcentagemAtual = 0;
+        const elementoBarra = document.getElementById('progresso');
+        const elementoTexto = document.getElementById('textoPorcentagem');
+
+        const intervaloCarregamento = setInterval(() => {
+            porcentagemAtual += 2;
+            elementoBarra.style.width = porcentagemAtual + '%';
+            elementoTexto.textContent = "Carregando painel... " + porcentagemAtual + "%";
+
+            if (porcentagemAtual >= 100) {
+                clearInterval(intervaloCarregamento);
+                document.getElementById('telaCarregamento').style.display = 'none';
+                
+                const telaInicio = document.getElementById('telaInicio');
+                telaInicio.classList.remove('oculto');
+                telaInicio.classList.add('fade-in');
+            }
+        }, 30);
+
+        function irParaMarcas() {
+            document.getElementById('telaInicio').classList.add('oculto');
+            document.getElementById('telaMarcas').classList.remove('oculto');
+        }
+
+        function selecionarMarca(marca) {
+            document.getElementById('telaMarcas').classList.add('oculto');
+            document.getElementById('painelCore').classList.add('painel-largo');
+            document.getElementById('telaMenuPrincipal').classList.remove('oculto');
+        }
+
+        function mudarAba(nomeAba, evento) {
+            document.querySelectorAll('.conteudo-secao').forEach(secao => secao.classList.add('oculto'));
+            document.querySelectorAll('.btn-aba-vertical').forEach(b => b.classList.remove('ativa'));
+
+            document.getElementById('aba-' + nomeAba).classList.remove('oculto');
+            if (evento && evento.currentTarget) {
+                evento.currentTarget.classList.add('ativa');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
